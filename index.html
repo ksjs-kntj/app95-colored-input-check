@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>app95-colored-input-check</title>
+  <style>
+    body {
+      font-family: 'Helvetica Neue', sans-serif;
+      background: #f7fdf9;
+      margin: 0;
+      padding: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .card {
+      background: #fff;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 420px;
+    }
+
+    h1 {
+      font-size: 20px;
+      margin-bottom: 12px;
+      text-align: center;
+      color: #2a5934;
+    }
+
+    p.desc {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #4caf8f;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #3e927b;
+    }
+
+    ul#errorList {
+      margin-top: 16px;
+      padding-left: 20px;
+      color: #a4161a;
+      font-weight: bold;
+    }
+
+    #success {
+      margin-top: 16px;
+      padding: 10px;
+      background: #e6f9f0;
+      color: #2d6a4f;
+      border: 1px solid #95d5b2;
+      border-radius: 8px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    /* 入力欄の色分け */
+    .error-input {
+      border: 2px solid #e63946;
+      background: #ffecec;
+    }
+    .success-input {
+      border: 2px solid #2d6a4f;
+      background: #e9f7ef;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>app95-colored-input-check ✨</h1>
+    <p class="desc">複数エラーをまとめて表示し、入力欄の色も変えます。</p>
+
+    <input id="nameInput" type="text" placeholder="名前を入力" />
+    <input id="ageInput" type="text" placeholder="年齢を入力 (数値)" />
+    <button id="btn">実行</button>
+
+    <!-- エラーメッセージ一覧 -->
+    <ul id="errorList"></ul>
+
+    <!-- 成功メッセージ -->
+    <div id="success" style="display:none;"></div>
+  </div>
+
+  <script>
+    // ==================================================
+    // app95-colored-input-check / script.js
+    // 学習目的：
+    // 1) 配列でエラーをまとめる復習
+    // 2) 入力欄に色を付けて可視化
+    // ==================================================
+
+    /*---- DOM参照 ---------------------------*/
+    const nameInputEl = document.getElementById('nameInput');
+    const ageInputEl = document.getElementById('ageInput');
+    const btnEl = document.getElementById('btn');
+    const errorListEl = document.getElementById('errorList');
+    const successEl = document.getElementById('success');
+
+    /*---- 関数定義（チェック処理） ---------------------------*/
+    // TODO: 引数を2つ受け取り、配列にエラーメッセージをpushして返す
+    const checkFunc = (nameCheckValue, ageCheckValue) => {
+      // エラーを配列に入れる
+      const errorArray = [];
+
+      // エラーがある時
+      // 名前が空欄
+      if (nameCheckValue === '') {
+        errorArray.push("⚠️ 名前を入力してください");
+      }
+      // 年齢が空欄
+      if (ageCheckValue === '') {
+        errorArray.push("⚠️ 年齢を入力してください");
+      }
+      // 年齢が数値ではない
+      if (isNaN(Number(ageCheckValue))) {
+        errorArray.push("⚠️ 年齢を数値で入力してください");
+      }
+      // OK
+      return errorArray;
+    };
+
+    /*---- メイン処理 ---------------------------*/
+    const mainFunc = () => {
+      // 1) 入力を取得
+      const nameInputValue = nameInputEl.value;
+      const ageInputValue = ageInputEl.value;
+
+      // 2) チェック関数を呼んで配列を受け取る
+      const errorValue = checkFunc(nameInputValue, ageInputValue);
+
+      // 3) 両方のinputのクラスをリセット
+      errorListEl.style.display = "none";
+      errorListEl.innerHTML = "";
+      successEl.style.display = "none";
+      successEl.innerHTML = "";
+      
+      // クラス名削除
+      nameInputEl.classList.remove('error-input','success-input');
+      ageInputEl.classList.remove('error-input','success-input');
+
+      if (errorValue.length > 0) {
+        // 4) エラーがあれば ul に li を追加、対象のinputに error-inputを付与
+        // エラーメッセージカードボックス表示
+        errorListEl.style.display = "block";
+        // 1つずつ増やす
+        errorValue.forEach((messageValue) => {
+          const liItemValue = document.createElement('li');
+          liItemValue.textContent = messageValue;
+          errorListEl.appendChild(liItemValue);
+        });
+
+        // 対象のinputに error-inputを付与
+        // 名前ボックス
+        if (nameInputValue === '') {
+          nameInputEl.classList.add('error-input');
+        }
+        // 年齢ボックス
+        if (ageInputValue === '' || isNaN(Number(ageInputValue))) {
+          ageInputEl.classList.add('error-input');
+        }
+      } else {
+        // 5) エラーがなければ successEl に表示、inputに success-inputを付与
+        successEl.style.display = "block";
+        successEl.textContent = `👤 ${nameInputValue}さんは、${ageInputValue}歳です🌟`;
+
+        // 入力欄を成功スタイルに
+        nameInputEl.classList.add('success-input');
+        ageInputEl.classList.add('success-input');
+      }
+    };
+
+    /*---- イベント登録 ---------------------------*/
+    // TODO: ボタンに mainFunc を登録
+    btnEl.addEventListener('click', () => {
+      mainFunc();
+    });
+  </script>
+</body>
+</html>
